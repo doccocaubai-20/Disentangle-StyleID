@@ -37,11 +37,11 @@
     "04_demo/demo_hard_positive.py": "39a3ede52167f00a05eb0262872ca553da21f82d85b8a6a3aa20a495b3c1e024",
     "04_demo/lfw_presets.py": "0a4f2491f6909c07921a82f228a01e122e3400c26636a7d3de5750b0459c6040",
     "04_demo/requirements.txt": "8d791f444138d28e237c3b7714c31c497bdeeee3654431f4ed3d254db76d511d",
-    "04_demo/server.py": "36b1e72c3b3f2bff59ee251334ac6df431e55c0476a5c51f28a244dee5d19bf1",
+    "04_demo/server.py": "e7e6d9b6c1fd4a65db52841ab0dcb1701d57e1a590354ac8dab127c5e252b880",
     "04_demo/sksf_presets.py": "a9a761891b291c7ddd13247787243843b4f961cba9158ed6d76975859cced5f4",
     "04_demo/static/app.css": "fcc90d9ca5bee8fa23301a5c92791927db02bd4a86bc734034a8aca233f6503a",
-    "04_demo/static/app.js": "027c8f27af223bc97f92d44ca4070cd8ab7cebe0bc17f91d044c95a1956e8cfa",
-    "04_demo/static/index.html": "e47dae83a06404d2ac09b6740f3846815299c9b0b22c8c724c2a4238d225be15",
+    "04_demo/static/app.js": "954b4ff8fd45c27a196bccdd0d469247a9036bc817fe1c46964d39d620a6c042",
+    "04_demo/static/index.html": "52f6e5b835ffc2ec5a672995dfd273b8df52330dc263a28dc49957a52ec659a3",
     "04_demo/static/vendor/antd.min.js": "c044e0686f2158d13368980a9b6ba5daa5d22171b7b0ee747d4f1aded82b294b",
     "04_demo/static/vendor/dayjs.min.js": "9cfdb93f38afcf2d076abecd66d32bfd3383cdf1967654ebc26a26605daf4173",
     "04_demo/static/vendor/htm.min.js": "7a31776e04bd4afde0d4308177d26f377716fcf7e4bd70be590746d6aa594f08",
@@ -49,7 +49,7 @@
     "04_demo/static/vendor/react-dom.min.js": "35f4f974f4b2bcd44da73963347f8952e341f83909e4498227d4e26b98f66f0d",
     "04_demo/static/vendor/react.min.js": "d949f1c3687aedadcedac85261865f29b17cd273997e7f6b2bfc53b2f9d4c4dd",
     "04_demo/static/vendor/reset.css": "76d99c4599dd3918bdee15703de7a9f0cc7fc490b4f55fc0ef02538b522e5109",
-    "README_VI.md": "9bcc8e8fd223b0efc67e3eeeae04e4b50334eec74c147f1397762061e8089a61"
+    "README_VI.md": "841c861c7b2a2b6407087240aa678fa459c50a9c0c04809ec5a39c77093a158d"
   },
   "web_demo": {
     "default_mode": {
@@ -80,7 +80,11 @@
       "filename": "lfw_hard_positive_adapter.pt",
       "drive_file_id": "12saHW4q3RPIVwel2uJpsnsgv_YJDZLA8",
       "sha256": "363ae0e66630711a66a5836407a71d5f704317fd9824cdee409e8d44a1383c1e"
-    }
+    },
+    "languages": [
+      "vi",
+      "en"
+    ]
   },
   "checkpoint_drive": {
     "folder_id": "11DPH1P4QDKjiZwaAzJsdigK2AAPQezD1",

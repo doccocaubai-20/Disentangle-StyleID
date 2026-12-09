@@ -203,6 +203,7 @@ def get_preset(preset_id: str):
         'id': preset_id,
         'dataset': dataset,
         'supports_hp': dataset == 'lfw',
+        'same_identity': bool(same_identity),
         'title': title,
         'desc': f'{dataset_label} · {preset_id} · {title}',
         'ground_truth': 'Cùng danh tính' if same_identity else 'Khác danh tính',

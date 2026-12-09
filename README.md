@@ -143,7 +143,7 @@ python -m pip install -r 04_demo/requirements.txt
 python 04_demo/server.py
 ```
 
-Open [http://localhost:8000](http://localhost:8000) to compare **StyleID (Yun et al., ACM TOG / SIGGRAPH 2026)** side-by-side against **Dual-Branch** (default, threshold `0.30`) on:
+Open [http://localhost:8000](http://localhost:8000) (supports **English / Vietnamese** UI toggle and Light/Dark/System themes, plus `?lang=en` / `?lang=vi`) to compare **StyleID (Yun et al., ACM TOG / SIGGRAPH 2026)** side-by-side against **Dual-Branch** (default, threshold `0.30`) on:
 - Four illustrative **SKSF-A** cross-style (photo–sketch) verification pairs from Figure 5 (`sksf-0863`, `sksf-0027`, `sksf-0806`, `sksf-1599`),
 - Three **LFW View 2** photographic verification pairs (`lfw-1342`, `lfw-0557`, `lfw-0000`), and
 - Arbitrary user-uploaded image pairs.

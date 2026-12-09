@@ -3,16 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Disentangle-StyleID · StyleID và Dual-Branch</title>
+    <title>Disentangle-StyleID · StyleID vs. Dual-Branch</title>
     <link rel="icon" href="data:,">
     <script>
-        // Chọn theme trước khi vẽ để trang không nháy sai màu.
+        // Apply saved theme and language before first paint to prevent flash.
         (function () {
             let mode = 'system';
-            try { mode = localStorage.getItem('styleid-theme') || mode; } catch (_) {}
+            let lang = 'vi';
+            try {
+                mode = localStorage.getItem('styleid-theme') || mode;
+                const savedLang = localStorage.getItem('styleid-lang');
+                if (savedLang === 'en' || savedLang === 'vi') lang = savedLang;
+            } catch (_) {}
+            const paramLang = new URLSearchParams(location.search).get('lang');
+            if (paramLang === 'en' || paramLang === 'vi') lang = paramLang;
             const dark = mode === 'dark' ||
                 (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
             document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+            document.documentElement.lang = lang;
         })();
     </script>
     <link rel="stylesheet" href="/static/vendor/reset.css">

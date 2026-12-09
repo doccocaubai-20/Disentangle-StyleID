@@ -47,7 +47,7 @@ python -m pip install -r 04_demo/requirements.txt
 python 04_demo/server.py
 ```
 
-Mở [http://localhost:8000](http://localhost:8000). Web demo hỗ trợ giao diện Sáng/Tối/Hệ thống, mặc định sử dụng cấu hình **Dual-Branch** tại ngưỡng `0.30` và cung cấp sẵn:
+Mở [http://localhost:8000](http://localhost:8000). Web demo hỗ trợ chuyển đổi song ngữ **Tiếng Việt / English** (`VI | EN` ở góc trên hoặc `?lang=en` / `?lang=vi`), giao diện Sáng/Tối/Hệ thống, mặc định sử dụng cấu hình **Dual-Branch** tại ngưỡng `0.30` và cung cấp sẵn:
 
 ### Cặp mẫu SKSF-A (Xuyên phong cách · Minh họa Hình 5 bài báo)
 
