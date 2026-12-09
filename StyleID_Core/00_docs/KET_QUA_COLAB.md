@@ -1,6 +1,6 @@
 # Kết quả kiểm chứng Colab
 
-Các bảng dưới đây lưu kết quả của lượt Colab đã nhận, gồm cả hai cấu hình Dual-Branch đã được đo trên LFW. Bảng benchmark hiện hành dùng cấu hình có adapter cho dòng Dual-Branch 1280D. [Kết quả benchmark hiện hành](../03_benchmark/result_benchmark.md)
+Các bảng dưới đây lưu kết quả của lượt Colab đã nhận cho các cấu hình nội bộ, gồm cả hai cấu hình Dual-Branch đã được đo trên LFW. **Đính chính quan trọng:** Bản thảo bài báo cuối sử dụng thuần **Dual-Branch 1280D** (không dùng adapter Hard-Positive: 98.80% TPR@1%, 96.10% Acc@0.3, 0.999283 AUROC trên LFW) để thống nhất kiến trúc trên cả SKSF-A và LFW; dòng `Dual-Branch + Hard-Positive` chỉ được lưu giữ để minh bạch lịch sử thử nghiệm. Xem bảng tổng hợp đầy đủ gồm cả 3 baseline bên ngoài tại [result_benchmark.md](../03_benchmark/result_benchmark.md).
 
 ## SKSF A xác minh danh tính
 
@@ -23,7 +23,7 @@ Các bảng dưới đây lưu kết quả của lượt Colab đã nhận, gồ
 | ID + Style không trực giao | 97.33% | 85.88% | 0.998415 | 98.38% ± 0.54% |
 | Disentangle ID512 | 98.60% | 82.07% | 0.999174 | 98.58% ± 0.34% |
 | Dual-Branch 1280D | **98.80%** | 96.10% | **0.999283** | **98.87% ± 0.38%** |
-| Dual-Branch + Hard-Positive | 98.77% | **97.62%** | 0.999262 | **98.87% ± 0.31%** |
+| Dual-Branch + Hard-Positive *(lưu trữ, không có trong bài báo cuối)* | 98.77% | **97.62%** | 0.999262 | **98.87% ± 0.31%** |
 
 ## SKSF A truy vấn danh tính
 
@@ -38,7 +38,7 @@ Các bảng dưới đây lưu kết quả của lượt Colab đã nhận, gồ
 
 ## Cách đọc kết quả
 
-Baseline là StyleID chạy lại. Dual-Branch dùng cả StyleID 768D và Disentangle ID512 với trọng số cosine 50/50. Hard-Positive là biến thể riêng ở bảng LFW. Các giá trị là kết quả lượt Colab đã nhận.
+Baseline là StyleID chạy lại. Dual-Branch dùng cả StyleID 768D và Disentangle ID512 với trọng số cosine 50/50 (cấu hình chính thức trong bài báo cuối cho cả SKSF-A và LFW). `Dual-Branch + Hard-Positive` là biến thể thử nghiệm lịch sử trên LFW đã được gỡ khỏi bản thảo cuối cùng và chỉ giữ lại để đối chiếu lưu trữ. Các giá trị là kết quả lượt Colab đã nhận.
 
 TPR@1% FPR là tỷ lệ chấp nhận đúng cặp cùng người với tỷ lệ chấp nhận nhầm tối đa 1%. Acc@t là tỷ lệ phân loại đúng với ngưỡng cosine t. AUC và AUROC đo khả năng xếp cặp cùng người cao hơn cặp khác người. 10-fold Acc ghi trung bình và độ lệch chuẩn, ngưỡng được chọn trên 9 fold và chấm ở fold còn lại.
 

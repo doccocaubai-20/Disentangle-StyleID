@@ -1,4 +1,9 @@
-"""Load the frozen Hard-Positive head used by the final Colab LFW row."""
+"""Load the archived exploratory Hard-Positive residual adapter (LFW-only).
+
+Note: This optional rank-32 adapter was excluded from the final manuscript so that
+a single unified equal-weight Dual-Branch architecture is evaluated on both SKSF-A
+and LFW. It is retained here strictly for optional archival inspection on LFW presets.
+"""
 import torch
 from torch import nn
 from torch.nn import functional as F

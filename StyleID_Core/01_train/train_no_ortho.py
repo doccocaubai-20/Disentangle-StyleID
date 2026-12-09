@@ -1,4 +1,4 @@
-"""Train the pooled ID512 + style256 control with orthogonality loss disabled."""
+"""Train the pooled ID512 + style256 control, optionally with orthogonality."""
 import argparse
 from contextlib import nullcontext
 from datetime import datetime, timezone
@@ -15,8 +15,6 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 from torch.utils.data import DataLoader, Dataset
-from transformers import CLIPModel, CLIPProcessor
-from transformers.image_utils import load_image
 from tqdm import tqdm
 
 
@@ -37,6 +35,8 @@ def parse_args():
     parser.add_argument('--seed', type=int, default=20261024)
     parser.add_argument('--batch-size', type=int, default=128)
     parser.add_argument('--epochs', type=int, default=2)
+    parser.add_argument('--ortho-weight', type=float, choices=(0.0, 0.1), default=0.0,
+                        help='Weight of the projected squared cosine penalty for the matched run')
     parser.add_argument('--device', choices=('auto', 'cuda', 'cpu'), default='auto')
     parser.add_argument('--precision', choices=('auto', 'bf16', 'fp32'), default='auto')
     args = parser.parse_args()
@@ -186,6 +186,8 @@ class MultiStyleDataset(Dataset):
         return len(self.samples)
 
     def __getitem__(self, idx):
+        from transformers.image_utils import load_image
+
         image, id_label, style_label = self.samples[idx]
         return load_image(str(image)).convert('RGB'), id_label, style_label
 
@@ -206,6 +208,8 @@ def main(args):
     if use_bf16 and not supports_bf16:
         raise RuntimeError('BF16 requires a CUDA GPU with BF16 support')
 
+    from transformers import CLIPModel, CLIPProcessor
+
     random.seed(args.seed)
     np.random.seed(args.seed)
     torch.manual_seed(args.seed)
@@ -216,7 +220,8 @@ def main(args):
         torch.backends.cuda.matmul.allow_tf32 = False
         torch.backends.cudnn.allow_tf32 = False
 
-    run_name = 'id_style_no_ortho_' + datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
+    arm = 'ortho' if args.ortho_weight else 'no_ortho'
+    run_name = f'id_style_{arm}_' + datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
     run_dir = args.output_dir.resolve() / run_name
     work_dir = args.work_dir.resolve() / run_name
     if args.data_dir is None and (run_dir.is_relative_to(work_dir) or work_dir.is_relative_to(run_dir)):
@@ -232,7 +237,7 @@ def main(args):
     model.requires_grad_(False)
     apply_lora_to_clip(model, device, r=8)
     head = DisentangledHead(clip_dim=model.config.projection_dim).to(device)
-    head.ortho_proj.requires_grad_(False)
+    head.ortho_proj.requires_grad_(bool(args.ortho_weight))
     ce_loss = nn.CrossEntropyLoss()
     supcon_loss = SupConLoss().to(device)
 
@@ -246,7 +251,8 @@ def main(args):
         data_dir=str(data_dir), batch_size=args.batch_size, epochs=args.epochs,
         data_order='All images pooled and globally shuffled each epoch',
         initialization='OpenAI CLIP; fresh head and LoRA', base_revision=BASE_REVISION,
-        loss='AngularCE + SupCon + 0.5*StyleCE', ortho_weight=0.0,
+        loss='AngularCE + SupCon + 0.5*StyleCE' + (' + 0.1*ProjectedCosineSquared' if args.ortho_weight else ''),
+        ortho_weight=args.ortho_weight,
         optimizer='AdamW', learning_rate=1.2e-4, weight_decay=1e-4,
         scheduler='CosineAnnealingLR', eta_min=1e-6, precision='BF16' if use_bf16 else 'FP32',
         lora_rank=8, lora_alpha=1.0, angular_margin=0.3, angular_scale=30, temperature=0.1,
@@ -277,16 +283,19 @@ def main(args):
             optimizer.zero_grad()
             with torch.autocast('cuda', dtype=torch.bfloat16) if use_bf16 else nullcontext():
                 features = get_features(model, pixels)
-                z_id, _, style_logits = head(features)
+                z_id, z_style, style_logits = head(features)
                 loss_id = ce_loss(angular_head(z_id, id_labels), id_labels) + supcon_loss(z_id, id_labels)
                 loss = loss_id + 0.5 * ce_loss(style_logits, style_labels)
+                if args.ortho_weight:
+                    projected_id = F.normalize(head.ortho_proj(z_id), dim=-1)
+                    loss = loss + args.ortho_weight * ((projected_id * z_style).sum(dim=-1) ** 2).mean()
             loss.backward()
             optimizer.step()
             scheduler.step()
             batches.set_postfix(loss=f'{loss.item():.4f}', lr=f'{optimizer.param_groups[0]["lr"]:.2e}')
 
-    backbone_path = run_dir / 'disentangled_lora_clip_no_ortho.pt'
-    head_path = run_dir / 'disentangled_head_no_ortho.pt'
+    backbone_path = run_dir / f'disentangled_lora_clip_{arm}.pt'
+    head_path = run_dir / f'disentangled_head_{arm}.pt'
     torch.save(model.state_dict(), backbone_path)
     torch.save(head.state_dict(), head_path)
     completed = dict(recipe, status='complete', checkpoint_sha256={

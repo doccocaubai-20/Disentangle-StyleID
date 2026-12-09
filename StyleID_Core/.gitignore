@@ -14,5 +14,6 @@ runs/
 .env
 .env.*
 !.env.example
-# Dataset/image inputs are supplied separately
+# Dataset/image inputs and local manuscript drafts are supplied separately
 data/
+05_paper/

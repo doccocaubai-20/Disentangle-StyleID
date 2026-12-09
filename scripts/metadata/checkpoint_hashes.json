@@ -1,0 +1,120 @@
+{
+  "paper": {
+    "title": "Disentangle-StyleID: Dual-Branch Fusion of StyleID and Identity Features for Cross-Style Face Recognition",
+    "authors": [
+      "Thanh Nam Nguyen",
+      "Quang Huy Le",
+      "Binh Minh Do",
+      "Cuong Manh Hoang"
+    ],
+    "affiliation": "Posts and Telecommunications Institute of Technology, Hanoi, Vietnam"
+  },
+  "pinned_revisions": {
+    "openai_clip_vit_large_patch14": "32bd64288804d66eefd0ccbe215aa642df71cc41",
+    "styleid_huggingface": {
+      "repo": "kwanY/styleid",
+      "revision": "1967c354f339a636e5b3e16ecab3d0075aa27ab1"
+    },
+    "adaface_ir101_webface12m": {
+      "revision": "54f602a0737bd1ee4a4e7e9fd089a485f397fefd",
+      "model_safetensors_sha256": "2ea535a43877bd3de8091903935c783ce335be66a9f8917fae9a7a18ae4bbf56"
+    },
+    "arcface_antelopev2": {
+      "release_zip_sha256": "8e182f14fc6e80b3bfa375b33eb6cff7ee05d8ef7633e738d1c89021dcf0c5c5",
+      "glintr100_onnx_sha256": "4ab1d6435d639628a6f3e5008dd4f929edf4c4124b1a7169e1048f9fef534cdf",
+      "scrfd_10g_bnkps_onnx_sha256": "5838f7fe053675b1c7a08b633df49e7af5495cee0493c7dcf6697200b85b5b91"
+    },
+    "artface_fusion": {
+      "fusion_revision": "e5795d88809711f1c5805a7a10a793aedc0f48ec",
+      "clip_revision": "57c216476eefef5ab752ec549e440a49ae4ae5f3",
+      "space_revision": "74879e610e9216eabefa8a70e006fd752a4a0162",
+      "fusion_zip_sha256": "4d86c4ae174faf9acef1ebefc88957d068ce6d789684ef28fda4e8e562c42ba4",
+      "clip_pytorch_model_bin_sha256": "ec89c7b09c749a60aae3c9cd910516f24b58214a7df060b48962d14c469cfbf0"
+    }
+  },
+  "checkpoints_google_drive": {
+    "root_folder_id": "11DPH1P4QDKjiZwaAzJsdigK2AAPQezD1",
+    "soup_disentangle_id512": {
+      "folder_id": "1SrGqDecmDIpsqqIP_sq_glpbh6t8hMRZ",
+      "backbone": {
+        "filename": "disentangled_lora_clip_SOUP_S6_A100.pt",
+        "drive_file_id": "11RE2F-5JWI3jQymbJ5Z_QTpKSGKpwB6n",
+        "sha256": "45fbc2b7e09483c28da2d91d52dbca0114260cfb14e9277c6790b6d93819b24f"
+      },
+      "head": {
+        "filename": "disentangled_head_SOUP_S6_A100.pt",
+        "drive_file_id": "1ifMm_3hwbYYb6Evr76T8FNtBjnQ69iK6",
+        "sha256": "5e9dddb7bdf0f45012abd127b83a31b77297b2f5c245cea52b878cfa71ac9968"
+      }
+    },
+    "no_ortho_control": {
+      "folder_id": "1MCeXXLq8qWo89KZoU-bORtNYxWP5Deod",
+      "backbone": {
+        "filename": "disentangled_lora_clip_no_ortho.pt",
+        "drive_file_id": "1NMxbur2vDwS9QvKSPQ4D1UlMXh3-VDQU",
+        "sha256": "21bcbdcf077071638ce5233a879c3d033c246275a1625af5b791f2cb26a91c2e"
+      },
+      "head": {
+        "filename": "disentangled_head_no_ortho.pt",
+        "drive_file_id": "1kpYC2hG79BKi_3D6xTVwCH8NqzYEkWVJ",
+        "sha256": "def193c21f9b1c072ddf0c7ebb6137b9f45f01d66e1dd20e24feef90ed76579f"
+      }
+    },
+    "archived_exploratory_hard_positive_adapter": {
+      "status": "Excluded from final manuscript; retained for archival reproducibility only",
+      "folder_id": "1Id5FCJer80UQM8o_FZvXoLJ71opmzyqX",
+      "filename": "lfw_hard_positive_adapter.pt",
+      "drive_file_id": "12saHW4q3RPIVwel2uJpsnsgv_YJDZLA8",
+      "sha256": "363ae0e66630711a66a5836407a71d5f704317fd9824cdee409e8d44a1383c1e"
+    }
+  },
+  "locked_protocols": {
+    "sksf_a": {
+      "identities": 134,
+      "images": 1072,
+      "verification_pairs": 1876,
+      "genuine_pairs": 938,
+      "impostor_pairs": 938,
+      "retrieval_gallery": 134,
+      "retrieval_queries": 938,
+      "pairs_csv_sha256": "7bd162f0cb2a76fd1923154a942d69ed368140c2ec50579c6ee40e36316f4b99",
+      "embedded_in": "StyleID_Core/03_benchmark/colab/Kiem_Chung_Full_4Models_Colab.ipynb"
+    },
+    "lfw_view2": {
+      "pairs": 6000,
+      "unique_images": 7701,
+      "folds": 10,
+      "archive_url": "https://ndownloader.figshare.com/files/5976015",
+      "archive_sha256": "b47c8422c8cded889dc5a13418c4bc2abbda121092b3533a83306f90d900100a",
+      "pairs_csv_sha256": "1383f50949665defe9595073b1a08b210c3ac65108198f42ea593ae2ccd96855",
+      "embedded_in": "StyleID_Core/03_benchmark/colab/Kiem_Chung_Full_4Models_Colab.ipynb"
+    }
+  },
+  "verified_paper_tables": {
+    "table_1_sksf_verification": {
+      "ArcFace AntelopeV2": {"TPR@1%": 0.7665, "Acc@0.3": 0.6610, "Acc@0.4": 0.5528, "Acc@0.5": 0.5085, "AUROC": 0.974164},
+      "ArtFace-Fusion": {"TPR@1%": 0.7825, "Acc@0.3": 0.9195, "Acc@0.4": 0.7276, "Acc@0.5": 0.5501, "AUROC": 0.987634},
+      "AdaFace IR101 WebFace12M": {"TPR@1%": 0.8145, "Acc@0.3": 0.6231, "Acc@0.4": 0.5245, "Acc@0.5": 0.5005, "AUROC": 0.981706},
+      "StyleID (rerun)": {"TPR@1%": 0.8689, "Acc@0.3": 0.8673, "Acc@0.4": 0.7351, "Acc@0.5": 0.6061, "AUROC": 0.993052},
+      "Dual-Branch (Ours)": {"TPR@1%": 0.9424, "Acc@0.3": 0.9728, "Acc@0.4": 0.9104, "Acc@0.5": 0.7564, "AUROC": 0.996774}
+    },
+    "table_2_sksf_retrieval": {
+      "ArcFace AntelopeV2": {"Rank-1": 0.7281, "Rank-5": 0.8827, "MRR": 0.7977},
+      "AdaFace IR101 WebFace12M": {"Rank-1": 0.7687, "Rank-5": 0.9094, "MRR": 0.8288},
+      "StyleID (rerun)": {"Rank-1": 0.7804, "Rank-5": 0.9382, "MRR": 0.8542},
+      "ArtFace-Fusion": {"Rank-1": 0.8380, "Rank-5": 0.9542, "MRR": 0.8916},
+      "Dual-Branch (Ours)": {"Rank-1": 0.8817, "Rank-5": 0.9829, "MRR": 0.9266}
+    },
+    "table_3_ablation_sksf": {
+      "ID + Style, no ortho.": {"TPR@1%": 0.7783, "Acc@0.3": 0.9392, "Acc@0.4": 0.9339, "Acc@0.5": 0.8625, "AUROC": 0.987676, "Rank-1": 0.7559, "Rank-5": 0.9339, "MRR": 0.8347},
+      "Disentangle ID512": {"TPR@1%": 0.7825, "Acc@0.3": 0.9041, "Acc@0.4": 0.9606, "Acc@0.5": 0.9211, "AUROC": 0.991421, "Rank-1": 0.7655, "Rank-5": 0.9531, "MRR": 0.8483},
+      "StyleID (rerun)": {"TPR@1%": 0.8689, "Acc@0.3": 0.8673, "Acc@0.4": 0.7351, "Acc@0.5": 0.6061, "AUROC": 0.993052, "Rank-1": 0.7804, "Rank-5": 0.9382, "MRR": 0.8542},
+      "Dual-Branch (Ours)": {"TPR@1%": 0.9424, "Acc@0.3": 0.9728, "Acc@0.4": 0.9104, "Acc@0.5": 0.7564, "AUROC": 0.996774, "Rank-1": 0.8817, "Rank-5": 0.9829, "MRR": 0.9266}
+    },
+    "table_4_lfw_verification": {
+      "StyleID (rerun)": {"TPR@1%": 0.9433, "Acc@0.3": 0.9745, "AUROC": 0.997133},
+      "Dual-Branch (Ours)": {"TPR@1%": 0.9880, "Acc@0.3": 0.9610, "AUROC": 0.999283},
+      "AdaFace IR101 (WebFace12M)": {"TPR@1%": 0.9983, "Acc@0.3": 0.9982, "AUROC": 0.999294}
+    }
+  }
+}

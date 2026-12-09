@@ -16,7 +16,7 @@ _ARGS.work_dir.mkdir(parents=True, exist_ok=True)
 _os.chdir(_ARGS.work_dir)
 
 # ==============================================================================
-# DISENTANGLED-STYLEID: MEGA-BATCH TRAINING TRÊN NVIDIA A100 80GB (1-CLICK RUN)
+# DISENTANGLE-STYLEID: MEGA-BATCH TRAINING TRÊN NVIDIA A100 80GB (1-CLICK RUN)
 # ==============================================================================
 import os, glob, json, tarfile, shutil, random, numpy as np, torch, torch.nn as nn, torch.nn.functional as F
 from torch.utils.data import Dataset, DataLoader
@@ -77,7 +77,7 @@ for s in TARGET_SHARDS:
 total_train_imgs = len(glob.glob(f"{MEGA_DATA_DIR}/**/*.png", recursive=True))
 print(f"\n--> ✅ ĐÃ GỘP THÀNH CÔNG: {total_train_imgs:,} BỨC ẢNH VÀO CHUNG 1 TẬP HUẤN LUYỆN!")
 
-# 3. Định nghĩa kiến trúc Disentangled-StyleID
+# 3. Định nghĩa kiến trúc Disentangle-StyleID
 class LoRALinear(nn.Module):
     def __init__(self, linear_layer, r=8, alpha=1.0):
         super().__init__()

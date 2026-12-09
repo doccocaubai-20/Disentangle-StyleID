@@ -31,8 +31,9 @@ wandb/
 # Ảnh cá nhân
 data/1789*.jpg
 
-# Publish only the final Core package from this research workspace
+# Publish only the final Core package and evaluation/figure scripts from this research workspace
 /*
 !/.gitignore
 !/README.md
 !/StyleID_Core/
+!/scripts/

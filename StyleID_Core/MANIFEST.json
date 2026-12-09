@@ -1,6 +1,6 @@
 {
-  "release": "2026-11-12",
-  "purpose": "Final Colab four-model benchmark, training recipes, Soup creation and Dual-Branch + Hard-Positive web demo",
+  "release": "2026-12-09",
+  "purpose": "Disentangle-StyleID final manuscript code: training recipes, S6+A100 Model Soup, Colab verification notebook, and SKSF-A/LFW Dual-Branch web demo",
   "entrypoints": {
     "evaluation_notebook": "03_benchmark/colab/Kiem_Chung_Full_4Models_Colab.ipynb",
     "no_ortho_training": "01_train/train_no_ortho.py",
@@ -16,62 +16,71 @@
     "lfw_folds": 10,
     "retrieval_gallery": 134,
     "retrieval_queries": 938,
-    "fusion": "0.5 StyleID + 0.5 Disentangle cosine scores",
-    "lfw_variant": "Dual-Branch 1280D applies Hard-Positive to the ID512 branch"
+    "fusion": "0.5 StyleID (768D) + 0.5 Disentangle ID512 (512D) equal-weight cosine fusion (no adapter) on both SKSF-A and LFW",
+    "archived_lfw_variant": "Dual-Branch + Hard-Positive (legacy exploratory rank-32 adapter; excluded from final manuscript)"
   },
   "output_sha256": {
     ".gitattributes": "6f72ba1f2592112eca9e5fc37e6af9df553f86a875b496cebefef485ef5dc131",
-    ".gitignore": "b6465cec2be9a1ddb58d916ab65b00094841e39236e31abe3eb5903f87cbf252",
-    "00_docs/KET_QUA_COLAB.md": "2a8344cd0d5c422b87349fbaabc165a7d4228fcb90bee100f892b3d549f84488",
+    ".gitignore": "ff9a538393a4c470eca0536a6ed71985ce3f665dbb009b5a8a929b5b7bf4194f",
+    "00_docs/KET_QUA_COLAB.md": "73ebc125ead5af166ba8bc618b8c0b1b14414df624f6c76774f31496ae606409",
     "00_docs/KET_QUA_KIEM_CHUNG_4_MODELS_COLAB.docx": "c1a33533d2f655348d07abd87985427990dc825d1bfa03cd8780b9141710f533",
     "00_docs/STYLEID_ORIGINAL_README.md": "14e7fc28db13a2d2e26b44028a6ff5bdf8c87d1ff17c5e986f3bc00ea4025462",
-    "00_docs/TRAIN_VA_TRONG_SO_DRIVE.md": "38113270168c86bc88ae5f784d70f5e7a30328268f767d3a11fee16d2f07680c",
-    "01_train/train_a100_50.py": "b2bf9a0a85ce6e8d33e3c1cdc956b249a37b14229f584b8c3887944aba54a83d",
-    "01_train/train_no_ortho.py": "fbe3421352cd393cda3465fd24ac73f9d794950f4e09654f09087f74fee6a494",
+    "00_docs/TRAIN_VA_TRONG_SO_DRIVE.md": "9aeb6994bcbe906e2b0dbfdfcd8e72e3f4b4038ebb8d8543420bb288fefd6233",
+    "01_train/train_a100_50.py": "52aaff18f97609b1158c4d98fad58cb111d87387d31924ad8e7babb3f68efb9a",
+    "01_train/train_no_ortho.py": "7322169f8c9c13c8f13e871b4f66e60bb27a0d336ebff306c75e348211de1924",
     "01_train/train_shard_0_den_6.py": "42b520effb9b32935f87c566cb1b88a85b91a9e3311b7bbe8021252c23f6e39b",
     "02_soup/model_soup_averaging.py": "5a22e651c79a6d0fb7b662291fcb8dc60f423d06ecdb5136e1a196a7fc09e6f4",
-    "03_benchmark/colab/Kiem_Chung_Full_4Models_Colab.ipynb": "6975bcf40b53a78907aafcbcb2502ea6f2c4914f6da29bb682c380cda9f986d1",
-    "03_benchmark/result_benchmark.md": "742e9acda327588b1b4799b76a6e2ea63f18459e3ab9305cac92cddcb5307885",
-    "04_demo/.env.example": "f7b818185877fd80a106129efc48d3e7901864941393254e8e646811e183688c",
+    "03_benchmark/colab/Kiem_Chung_Full_4Models_Colab.ipynb": "233acdafa9d88c15ae272b4608ef21b4f31a8da0bafbb93a87f07407e3866ab5",
+    "03_benchmark/result_benchmark.md": "511c5791a430a6b7fd1db2d038b83cb2977f51215a68d315086ba2a94a73c2ed",
+    "04_demo/.env.example": "62e422d7f3c358c8cb98423f3b45520e9fb249b8b33d4537bb2e73e0f13e440f",
     "04_demo/checkpoints.py": "7c08ff49c4269cacc7977c28c2f49beaed8af085bc69aac35c3c9d57dc776730",
-    "04_demo/demo_hard_positive.py": "ff0c978360e088ba2bada6011c611d78b9255fdeb6470d40179d4fa9748d7243",
+    "04_demo/demo_hard_positive.py": "39a3ede52167f00a05eb0262872ca553da21f82d85b8a6a3aa20a495b3c1e024",
     "04_demo/lfw_presets.py": "0a4f2491f6909c07921a82f228a01e122e3400c26636a7d3de5750b0459c6040",
-    "04_demo/requirements.txt": "e4bce4abdbfc3181221b3a01fb78eb2f31c9a82506fbd461cffc7a1223d12c2a",
-    "04_demo/server.py": "4134198bd6918807cd45b4facc6cbca38af7c843e359f2298d17f79d3ff9e886",
-    "04_demo/static/app.css": "d6633a358da90e42d3e63e507b46ce43738779f04aab5e25ee545175f982bf2c",
-    "04_demo/static/app.js": "82450e14e01d3faf10137487f5abc825c9db5caa165f96eda012f7f596998d8e",
-    "04_demo/static/index.html": "37112e6985a134afbb991079d6b2904d6ffcb818d96bf21c87ddd676a1e3fe58",
-    "04_demo/static/vendor/LICENSES.txt": "22506fc99b1d5d05c640a512dee86d791ef7d07842d1c5825cd94447b3a27fb0",
+    "04_demo/requirements.txt": "8d791f444138d28e237c3b7714c31c497bdeeee3654431f4ed3d254db76d511d",
+    "04_demo/server.py": "36b1e72c3b3f2bff59ee251334ac6df431e55c0476a5c51f28a244dee5d19bf1",
+    "04_demo/sksf_presets.py": "a9a761891b291c7ddd13247787243843b4f961cba9158ed6d76975859cced5f4",
+    "04_demo/static/app.css": "fcc90d9ca5bee8fa23301a5c92791927db02bd4a86bc734034a8aca233f6503a",
+    "04_demo/static/app.js": "027c8f27af223bc97f92d44ca4070cd8ab7cebe0bc17f91d044c95a1956e8cfa",
+    "04_demo/static/index.html": "e47dae83a06404d2ac09b6740f3846815299c9b0b22c8c724c2a4238d225be15",
     "04_demo/static/vendor/antd.min.js": "c044e0686f2158d13368980a9b6ba5daa5d22171b7b0ee747d4f1aded82b294b",
     "04_demo/static/vendor/dayjs.min.js": "9cfdb93f38afcf2d076abecd66d32bfd3383cdf1967654ebc26a26605daf4173",
     "04_demo/static/vendor/htm.min.js": "7a31776e04bd4afde0d4308177d26f377716fcf7e4bd70be590746d6aa594f08",
+    "04_demo/static/vendor/LICENSES.txt": "22506fc99b1d5d05c640a512dee86d791ef7d07842d1c5825cd94447b3a27fb0",
     "04_demo/static/vendor/react-dom.min.js": "35f4f974f4b2bcd44da73963347f8952e341f83909e4498227d4e26b98f66f0d",
     "04_demo/static/vendor/react.min.js": "d949f1c3687aedadcedac85261865f29b17cd273997e7f6b2bfc53b2f9d4c4dd",
     "04_demo/static/vendor/reset.css": "76d99c4599dd3918bdee15703de7a9f0cc7fc490b4f55fc0ef02538b522e5109",
-    "README_VI.md": "dc0977457ba6c85df7f51ed0fe9c93330e1eadf9fc14bae9d037a232dbbb5046"
+    "README_VI.md": "9bcc8e8fd223b0efc67e3eeeae04e4b50334eec74c147f1397762061e8089a61"
   },
   "web_demo": {
     "default_mode": {
-      "lfw_preset": "dual_hp",
+      "sksf_preset": "dual",
+      "lfw_preset": "dual",
       "uploaded_images": "dual"
     },
     "default_threshold": 0.3,
     "comparison_dimension": 1280,
-    "lfw_scoring": "0.5 StyleID cosine + 0.5 Hard-Positive(Soup ID512) cosine",
-    "adapter": {
-      "filename": "lfw_hard_positive_adapter.pt",
-      "drive_file_id": "12saHW4q3RPIVwel2uJpsnsgv_YJDZLA8",
-      "sha256": "363ae0e66630711a66a5836407a71d5f704317fd9824cdee409e8d44a1383c1e"
-    },
+    "scoring": "0.5 StyleID cosine + 0.5 Disentangle ID512 cosine",
+    "sksf_presets": [
+      "sksf-0863",
+      "sksf-0027",
+      "sksf-0806",
+      "sksf-1599"
+    ],
     "lfw_presets": [
       "lfw-1342",
       "lfw-0557",
       "lfw-0000"
     ],
     "other_modes": [
-      "dual",
-      "raw"
-    ]
+      "raw",
+      "dual_hp"
+    ],
+    "archived_adapter": {
+      "status": "Optional legacy LFW-only exploratory adapter (excluded from final manuscript)",
+      "filename": "lfw_hard_positive_adapter.pt",
+      "drive_file_id": "12saHW4q3RPIVwel2uJpsnsgv_YJDZLA8",
+      "sha256": "363ae0e66630711a66a5836407a71d5f704317fd9824cdee409e8d44a1383c1e"
+    }
   },
   "checkpoint_drive": {
     "folder_id": "11DPH1P4QDKjiZwaAzJsdigK2AAPQezD1",

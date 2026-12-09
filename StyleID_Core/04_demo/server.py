@@ -1,4 +1,4 @@
-"""Compare StyleID with the final Dual-Branch configurations."""
+"""Compare official StyleID with Disentangle-StyleID (Dual-Branch) on SKSF-A and LFW."""
 import base64
 from binascii import Error as Base64Error
 from functools import lru_cache
@@ -18,12 +18,12 @@ from pydantic import BaseModel, Field
 import torch
 from torch import nn
 from torch.nn import functional as F
-from transformers import CLIPModel, CLIPProcessor
 import uvicorn
 
 from checkpoints import SOUP_SHA256, adapter_path, soup_paths
 from demo_hard_positive import load_hard_positive
-from lfw_presets import PRESETS, preset_paths
+from lfw_presets import PRESETS as LFW_PRESETS, preset_paths as lfw_preset_paths
+from sksf_presets import SKSF_PRESETS, sksf_preset_paths
 
 
 load_dotenv(Path(__file__).resolve().with_name('.env'), override=False)
@@ -39,21 +39,26 @@ STYLEID_REVISION = '1967c354f339a636e5b3e16ecab3d0075aa27ab1'
 STYLEID_MODEL = 'kwanY/styleid'
 MODEL_LOCK = Lock()
 MODEL_MODES = {
-    'dual_hp': {
-        'name': 'Dual-Branch + Hard-Positive',
-        'dimension': 1280,
-        'mechanism': '50% StyleID + 50% ID512 sau Hard-Positive',
-    },
     'dual': {
         'name': 'Dual-Branch',
         'dimension': 1280,
-        'mechanism': '50% StyleID + 50% ID512',
+        'mechanism': '50% StyleID (768D) + 50% Disentangle ID512 (512D)',
     },
     'raw': {
         'name': 'Disentangle ID512',
         'dimension': 512,
-        'mechanism': 'Nhánh danh tính ID512',
+        'mechanism': 'Nhánh danh tính ID512 (Soup S6 + A100)',
     },
+    'dual_hp': {
+        'name': 'Dual-Branch + Hard-Positive (Lưu trữ)',
+        'dimension': 1280,
+        'mechanism': '50% StyleID + 50% ID512 sau adapter Hard-Positive (biến thể thử nghiệm LFW, không nằm trong bài báo cuối)',
+    },
+}
+
+ALL_PRESETS = {
+    **{pid: ('sksf', *meta) for pid, meta in SKSF_PRESETS.items()},
+    **{pid: ('lfw', *meta) for pid, meta in LFW_PRESETS.items()},
 }
 
 
@@ -94,6 +99,8 @@ def load_image_clean(img):
 
 @lru_cache(maxsize=1)
 def load_styleid():
+    from transformers import CLIPModel, CLIPProcessor
+
     processor = CLIPProcessor.from_pretrained(STYLEID_MODEL, revision=STYLEID_REVISION)
     model = CLIPModel.from_pretrained(
         STYLEID_MODEL, revision=STYLEID_REVISION, torch_dtype=torch.float32, attn_implementation='eager',
@@ -103,6 +110,8 @@ def load_styleid():
 
 @lru_cache(maxsize=1)
 def load_soup():
+    from transformers import CLIPModel
+
     backbone_path, head_path = soup_paths()
     model = CLIPModel.from_pretrained(
         'openai/clip-vit-large-patch14', revision=BASE_REVISION,
@@ -149,7 +158,7 @@ def score_pair(images, mode):
         return styleid, scores, adapted
 
 
-app = FastAPI(title='Face Verification Benchmark')
+app = FastAPI(title='Disentangle-StyleID Face Verification Demo')
 app.add_middleware(
     CORSMiddleware,
     allow_origins=['*'],
@@ -170,45 +179,55 @@ class CompareRequest(BaseModel):
 
 
 def get_preset_paths(preset_id):
-    if preset_id not in PRESETS:
-        raise HTTPException(404, 'Không tìm thấy cặp ảnh LFW')
+    if preset_id not in ALL_PRESETS:
+        raise HTTPException(404, 'Không tìm thấy cặp ảnh mẫu')
+    dataset = ALL_PRESETS[preset_id][0]
     try:
-        return preset_paths(preset_id)
+        return sksf_preset_paths(preset_id) if dataset == 'sksf' else lfw_preset_paths(preset_id)
     except (OSError, ValueError, RuntimeError) as exc:
-        raise HTTPException(503, f'Không lấy được ảnh mẫu LFW: {exc}') from exc
+        label = 'SKSF-A' if dataset == 'sksf' else 'LFW'
+        raise HTTPException(503, f'Không lấy được ảnh mẫu {label}: {exc}') from exc
+
+
+def image_data_uri(path: Path) -> str:
+    mime = 'image/png' if path.suffix.lower() == '.png' else 'image/jpeg'
+    return f'data:{mime};base64,' + base64.b64encode(path.read_bytes()).decode('ascii')
 
 
 @app.get('/api/preset/{preset_id}')
 def get_preset(preset_id: str):
     left, right = get_preset_paths(preset_id)
-    title, same_identity, _ = PRESETS[preset_id]
+    dataset, title, same_identity, _ = ALL_PRESETS[preset_id]
+    dataset_label = 'SKSF-A (Xuyên phong cách)' if dataset == 'sksf' else 'LFW View 2 (Ảnh chụp)'
     return {
         'id': preset_id,
+        'dataset': dataset,
+        'supports_hp': dataset == 'lfw',
         'title': title,
-        'desc': f'LFW View 2 · {preset_id} · {title}',
+        'desc': f'{dataset_label} · {preset_id} · {title}',
         'ground_truth': 'Cùng danh tính' if same_identity else 'Khác danh tính',
-        'img1': 'data:image/jpeg;base64,' + base64.b64encode(left.read_bytes()).decode('ascii'),
-        'img2': 'data:image/jpeg;base64,' + base64.b64encode(right.read_bytes()).decode('ascii'),
+        'img1': image_data_uri(left),
+        'img2': image_data_uri(right),
     }
 
 
 @app.post('/api/compare')
 def compare_images(req: CompareRequest):
-    if req.preset_id is not None and req.preset_id not in PRESETS:
-        raise HTTPException(404, 'Không tìm thấy cặp ảnh LFW')
+    if req.preset_id is not None and req.preset_id not in ALL_PRESETS:
+        raise HTTPException(404, 'Không tìm thấy cặp ảnh mẫu')
     mode = req.mode
     if mode is None:
-        mode = {True: 'leace', False: 'raw', None: 'dual_hp' if req.preset_id else 'dual'}[req.use_leace]
+        mode = {True: 'leace', False: 'raw', None: 'dual'}[req.use_leace]
     if mode == 'leace':
         raise HTTPException(422, 'Chế độ LEACE đã được gỡ khỏi demo')
-    if mode == 'dual_hp' and not req.preset_id:
-        raise HTTPException(422, 'Hard-Positive chỉ dùng cho các cặp mẫu LFW')
+    if mode == 'dual_hp' and req.preset_id not in LFW_PRESETS:
+        raise HTTPException(422, 'Biến thể lưu trữ Hard-Positive chỉ áp dụng cho các cặp mẫu LFW View 2')
 
     if req.preset_id:
         inputs = get_preset_paths(req.preset_id)
     else:
         if not req.img1_base64 or not req.img2_base64:
-            raise HTTPException(400, 'Vui lòng chọn đủ hai ảnh hoặc một cặp mẫu LFW')
+            raise HTTPException(400, 'Vui lòng chọn đủ hai ảnh hoặc một cặp ảnh mẫu')
         try:
             inputs = [
                 io.BytesIO(base64.b64decode(data.split(',')[-1], validate=True))

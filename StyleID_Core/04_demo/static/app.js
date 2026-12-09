@@ -6,15 +6,21 @@
         Tag, Table, Alert, Spin, Upload } = antd;
     const html = htm.bind(React.createElement);
 
-    const PRESETS = [
+    const SKSF_PRESETS = [
+        { id: 'sksf-0863', title: 'Cùng người · ID 124', note: 'Style 3 · Sửa lỗi (Fig. 5)' },
+        { id: 'sksf-0027', title: 'Cùng người · ID 4', note: 'Style 7 · Sửa lỗi (Fig. 5)' },
+        { id: 'sksf-0806', title: 'Cùng người · ID 116', note: 'Style 2 · Sửa lỗi (Fig. 5)' },
+        { id: 'sksf-1599', title: 'Khác người · ID 95 vs. 127', note: 'Style 4 · Từ chối rõ hơn (Fig. 5)' },
+    ];
+    const LFW_PRESETS = [
         { id: 'lfw-1342', title: 'Cùng người', note: 'Một ảnh đeo kính râm' },
         { id: 'lfw-0557', title: 'Khác người', note: 'Cặp khó' },
         { id: 'lfw-0000', title: 'Cùng người', note: 'Cặp đối chứng' },
     ];
     const MODES = {
-        dual_hp: 'Dual-Branch + Hard-Positive',
-        dual: 'Dual-Branch',
-        raw: 'Disentangle ID512',
+        dual: 'Dual-Branch (Mặc định · Bài báo cuối)',
+        raw: 'Disentangle ID512 (Nhánh danh tính)',
+        dual_hp: 'Dual-Branch + Hard-Positive (Lưu trữ LFW)',
     };
     const DEFAULT_THRESHOLD = 0.3;
     const THEME_KEY = 'styleid-theme';
@@ -136,9 +142,9 @@
         ];
         return html`
             <div className="pair" ref=${boxRef}>
-                <${ScoreCard} role="Mô hình đối chứng" title="StyleID (kwanY et al., SIGGRAPH 2026)"
+                <${ScoreCard} role="Mô hình đối chứng" title="StyleID (Yun et al., ACM TOG / SIGGRAPH 2026)"
                     dim="768 chiều" score=${base} threshold=${threshold} truth=${truth}
-                    parts="Nhánh StyleID gốc" />
+                    parts="Nhánh StyleID gốc (cố định)" />
                 <${ScoreCard} ours role="Mô hình đề tài" title=${selected.name} dim=${selected.dim}
                     score=${score} threshold=${threshold} truth=${truth} parts=${parts} />
             </div>
@@ -228,13 +234,13 @@
                 if (started !== version.current) { setBusy(false); return; }
                 setImages([data.img1, data.img2]);
                 setPreset(data);
-                setMode('dual_hp');
+                setMode('dual');
             } catch (reason) {
-                if (started === version.current) setError(`Không nạp được cặp LFW: ${reason.message}`);
+                if (started === version.current) setError(`Không nạp được cặp ảnh mẫu: ${reason.message}`);
                 setBusy(false);
                 return;
             }
-            await compare('dual_hp', id);
+            await compare('dual', id);
         }
 
         function changeMode(next) {
@@ -245,6 +251,7 @@
 
         const ready = images[0] && images[1];
         const truth = preset ? preset.ground_truth === 'Cùng danh tính' : null;
+        const canUseHp = Boolean(preset && preset.supports_hp);
         const themeOption = (value, iconName, label) => ({
             value, label: html`<span className="theme-option">${icon(iconName)}${label}</span>`,
         });
@@ -255,8 +262,8 @@
                 <div className="brand">
                     ${icon('faces', 34)}
                     <div>
-                        <h1>StyleID và Dual-Branch + Hard-Positive</h1>
-                        <p>Demo cấu hình cuối LFW từ notebook kiểm chứng Colab</p>
+                        <h1>Disentangle-StyleID · StyleID và Dual-Branch</h1>
+                        <p>Đối chiếu nhận dạng khuôn mặt xuyên phong cách (SKSF-A) và ảnh chụp (LFW View 2)</p>
                     </div>
                 </div>
                 <div className="top-tools">
@@ -270,15 +277,29 @@
             </div></header>
 
             <main className="wrap">
-                <${Card} title="Cặp ảnh mẫu LFW View 2" extra=${preset && html`
-                    <${Tag} color=${truth ? 'success' : 'warning'}>Nhãn: ${preset.ground_truth}<//>`}>
-                    <div className="presets">
-                        ${PRESETS.map(item => html`
-                            <button type="button" key=${item.id} className="preset" disabled=${busy}
-                                aria-pressed=${Boolean(preset && preset.id === item.id)}
-                                onClick=${() => choosePreset(item.id)}>
-                                <strong>${item.title}</strong><span>${item.note} · ${item.id}</span>
-                            </button>`)}
+                <${Card} title="Cặp ảnh mẫu kiểm chứng (SKSF-A & LFW View 2)" extra=${preset && html`
+                    <${Tag} color=${truth ? 'success' : 'warning'}>${preset.dataset === 'sksf' ? 'SKSF-A' : 'LFW'} · Nhãn: ${preset.ground_truth}<//>`}>
+                    <div className="preset-group">
+                        <p className="preset-group-label">SKSF-A · Nhận dạng xuyên phong cách (Ảnh chụp – Phác thảo · Minh họa Hình 5 bài báo)</p>
+                        <div className="presets presets-sksf">
+                            ${SKSF_PRESETS.map(item => html`
+                                <button type="button" key=${item.id} className="preset" disabled=${busy}
+                                    aria-pressed=${Boolean(preset && preset.id === item.id)}
+                                    onClick=${() => choosePreset(item.id)}>
+                                    <strong>${item.title}</strong><span>${item.note} · ${item.id}</span>
+                                </button>`)}
+                        </div>
+                    </div>
+                    <div className="preset-group">
+                        <p className="preset-group-label">LFW View 2 · Xác minh ảnh chụp thực tế</p>
+                        <div className="presets">
+                            ${LFW_PRESETS.map(item => html`
+                                <button type="button" key=${item.id} className="preset" disabled=${busy}
+                                    aria-pressed=${Boolean(preset && preset.id === item.id)}
+                                    onClick=${() => choosePreset(item.id)}>
+                                    <strong>${item.title}</strong><span>${item.note} · ${item.id}</span>
+                                </button>`)}
+                        </div>
                     </div>
                 <//>
 
@@ -306,14 +327,33 @@
                             <${Select} aria-label="Cấu hình so sánh" style=${{ width: '100%' }} size="large"
                                 value=${mode} disabled=${busy} onChange=${changeMode}
                                 options=${Object.entries(MODES).map(([value, label]) => ({
-                                    value, label, disabled: value === 'dual_hp' && !preset,
+                                    value, label, disabled: value === 'dual_hp' && !canUseHp,
                                 }))} />
                         </div>
                         <${Button} type="primary" size="large" loading=${busy} disabled=${!ready}
                             onClick=${() => compare(mode, preset && preset.id)}>So sánh<//>
                     </div>
-                    <p className="hint">Hard-Positive chỉ dùng cho các cặp mẫu LFW. Ngưỡng mặc định 0,30 tương ứng cột Acc@0.3 trong bảng kiểm chứng.</p>
+                    <p className="hint">
+                        Mặc định sử dụng <strong>Dual-Branch</strong> (ghép đều 50/50 cosine của StyleID 768D và Disentangle ID512, không dùng adapter) đúng theo bài báo cuối. Ngưỡng mặc định 0.30 tương ứng cột Acc@0.3.
+                    </p>
+                    <p className="hint">
+                        <strong>Chú thích đính chính về Hard-Positive Adapter:</strong> Chế độ <em>Dual-Branch + Hard-Positive</em> (chỉ bật được khi chọn cặp mẫu LFW View 2) là biến thể thử nghiệm lưu trữ đã được <strong>gỡ khỏi bản thảo bài báo cuối</strong> để giữ một kiến trúc thống nhất trên cả SKSF-A và LFW (LFW với adapter: 98.77% TPR@1%, 97.62% Acc@0.3, 0.999262 AUROC; không adapter trong bài báo cuối: 98.80% TPR@1%, 96.10% Acc@0.3, 0.999283 AUROC).
+                    </p>
+                    <div className="paper-summary num">
+                        <div className="paper-metric">
+                            <strong>SKSF-A trong bài báo cuối (Bảng 1 & Bảng 2 · Dual-Branch vs. StyleID)</strong>
+                            <span>TPR@1%: 94.24% (86.89%) · Acc@0.3: 97.28% (86.73%) · AUROC: 0.996774 (0.993052) · Rank-1: 88.17% (78.04%)</span>
+                        </div>
+                        <div className="paper-metric">
+                            <strong>LFW View 2 trong bài báo cuối (Bảng 4 · Dual-Branch vs. StyleID)</strong>
+                            <span>TPR@1%: 98.80% (94.33%) · Acc@0.3: 96.10% (97.45%) · AUROC: 0.999283 (0.997133)</span>
+                        </div>
+                    </div>
                 <//>
+
+                ${mode === 'dual_hp' && html`<${Alert} type="info" showIcon
+                    message="Đang xem biến thể lưu trữ (không nằm trong bài báo cuối)"
+                    description="Cấu hình Dual-Branch + Hard-Positive áp dụng thêm adapter rank-32 lên nhánh ID512 cho riêng LFW. Bài báo cuối sử dụng thuần Dual-Branch (không adapter) trên cả SKSF-A và LFW." />`}
 
                 ${error && html`<${Alert} type="error" showIcon closable message=${error}
                     onClose=${() => setError(null)} />`}
@@ -324,7 +364,7 @@
                 ${result && result.modes[mode] && html`<${Results} result=${result} mode=${mode}
                     threshold=${threshold} truth=${truth} boxRef=${resultBox} />`}
             </main>
-            <footer>Đề tài nghiên cứu: Disentangled-StyleID</footer>`;
+            <footer>Đề tài nghiên cứu: Disentangle-StyleID · PTIT</footer>`;
     }
 
     function Root() {

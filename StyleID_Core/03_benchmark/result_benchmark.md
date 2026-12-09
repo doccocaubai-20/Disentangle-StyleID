@@ -1,50 +1,70 @@
-# Kết quả benchmark StyleID
+# Benchmark Results — Disentangle-StyleID
 
-[Bài báo StyleID](https://arxiv.org/abs/2604.21689v1):
-Để chạy từ ảnh và checkpoint gốc, mở [notebook benchmark](colab/Kiem_Chung_Full_4Models_Colab.ipynb) trên Colab, chọn GPU rồi bấm **Run all**. Notebook cho kết quả thực nghiệm chạy lại; các số StyleID trích từ bài báo trong tài liệu này là số tham chiếu công bố, không phải đầu ra của notebook.
+All tables below reproduce the exact numbers reported in the final manuscript:
+**Disentangle-StyleID: Dual-Branch Fusion of StyleID and Identity Features for Cross-Style Face Recognition** (Nguyen et al., PTIT).
 
-TPR@1% FPR là tỷ lệ chấp nhận đúng cặp cùng người khi tỷ lệ chấp nhận nhầm tối đa 1%. Acc@t là độ chính xác tại ngưỡng cosine t. AUROC đo khả năng xếp cặp cùng người cao hơn cặp khác người. Ô in đậm đánh dấu giá trị cao nhất của từng cột trước khi làm tròn.
+- Internal models (**StyleID (rerun)**, **ID + Style, no ortho.**, **Disentangle ID512**, and **Dual-Branch (Ours)**) are reproduced end-to-end on GPU from raw images and verified checkpoints via [Kiem_Chung_Full_4Models_Colab.ipynb](colab/Kiem_Chung_Full_4Models_Colab.ipynb).
+- External baselines (**ArcFace AntelopeV2**, **AdaFace IR101 WebFace12M**, and **ArtFace-Fusion**) are evaluated on the exact same locked SKSF-A and LFW View 2 pair/query manifests using the scripts in [`scripts/baselines/`](../../scripts/baselines/).
+- **Bold** marks the best distinct displayed value per column and <u>underlined</u> marks the second-best value, matching the manuscript tables.
 
-## Bảng 1. Xác minh SKSF-A (1.876 cặp)
+> **Clarification on the Archived Hard-Positive Adapter:** An earlier exploratory rank-32 residual Hard-Positive adapter applied to the ID512 branch on LFW was **excluded from the final manuscript** so that a single unified equal-weight Dual-Branch configuration (`0.5 * StyleID + 0.5 * Disentangle ID512`, no adapter) is evaluated uniformly across both SKSF-A and LFW. Its archived LFW result is documented separately below for reproducibility and auditability.
 
-| Methods                    |   TPR@1% FPR ↑ |   Acc@0.3 ↑ |   Acc@0.4 ↑ |   Acc@0.5 ↑ |    AUROC ↑ |
-|----------------------------|----------------|-------------|-------------|-------------|------------|
-| StyleID                    |         0.8891 |      0.8731 |      0.7393 |      0.6178 |     0.9922 |
-| ID + Style không trực giao |         0.7783 |      0.9392 |      0.9339 |      0.8625 |     0.9877 |
-| Disentangle ID512          |         0.7825 |      0.9041 |  **0.9606** |  **0.9211** |     0.9914 |
-| Dual-Branch 1280D          |     **0.9424** |  **0.9728** |      0.9104 |      0.7564 | **0.9968** |
+---
 
+## Table 1. SKSF-A Cross-Style Verification (1,876 Locked Pairs)
 
+134 identities, 1,072 images (1 photo + 7 artist-drawn sketch styles per identity); 938 genuine and 938 impostor pairs.
 
-## Bảng 2. Xác minh LFW View 2 (6.000 cặp)
+| Method | TPR@1% FPR ↑ | Acc@0.3 ↑ | Acc@0.4 ↑ | Acc@0.5 ↑ | AUROC ↑ |
+|---|---:|---:|---:|---:|---:|
+| ArcFace AntelopeV2 | 76.65% | 66.10% | 55.28% | 50.85% | 0.974164 |
+| ArtFace-Fusion | 78.25% | <u>91.95%</u> | 72.76% | 55.01% | 0.987634 |
+| AdaFace IR101 WebFace12M | 81.45% | 62.31% | 52.45% | 50.05% | 0.981706 |
+| StyleID (rerun) | <u>86.89%</u> | 86.73% | <u>73.51%</u> | <u>60.61%</u> | <u>0.993052</u> |
+| **Dual-Branch (Ours)** | **94.24%** | **97.28%** | **91.04%** | **75.64%** | **0.996774** |
 
-Trên LFW, Dual-Branch 1280D kết hợp điểm cosine của StyleID 768D và ID512 sau adapter Hard-Positive theo tỷ lệ 50/50.
+*TPR@1% is the maximum observed pooled ROC TPR with FPR ≤ 0.01 (without interpolation).*
 
-| Methods                    |   TPR@1% FPR ↑ |   Acc@0.3 ↑ |   Acc@0.4 ↑ |   Acc@0.5 ↑ |    AUROC ↑ |
-|----------------------------|----------------|-------------|-------------|-------------|------------|
-| StyleID                    |         0.9526 |      0.9750 |     0.9470 |     0.8782 |     0.9967 |
-| ID + Style không trực giao |         0.9733 |      0.8588 |      0.9475 |      0.9813 |     0.9984 |
-| Disentangle ID512          |         0.9860 |      0.8207 |      0.9358 |  **0.9817** |     0.9992 |
-| Dual-Branch 1280D          |     **0.9877** |  **0.9762** |  **0.9892** |      0.9660 | **0.9993** |
+---
 
-Nguồn dòng StyleID: TPR, Acc@0.3 và AUROC lấy từ Table 9, trang 11 của bài báo. † Acc@0.4 và Acc@0.5 dùng số chạy lại vì Table 9 không công bố hai chỉ số này.
+## Table 2. SKSF-A Closed-Set Sketch-to-Photo Retrieval (134 Gallery Photos, 938 Queries)
 
-### Độ chính xác 10-fold LFW
+| Method | Rank-1 ↑ | Rank-5 ↑ | MRR ↑ |
+|---|---:|---:|---:|
+| ArcFace AntelopeV2 | 72.81% | 88.27% | 0.7977 |
+| AdaFace IR101 WebFace12M | 76.87% | 90.94% | 0.8288 |
+| StyleID (rerun) | 78.04% | 93.82% | 0.8542 |
+| ArtFace-Fusion | <u>83.80%</u> | <u>95.42%</u> | <u>0.8916</u> |
+| **Dual-Branch (Ours)** | **88.17%** | **98.29%** | **0.9266** |
 
-- StyleID — 97.37% ± 0.72%
-- ID + Style không trực giao — 98.38% ± 0.54%
-- Disentangle ID512 — 98.58% ± 0.34%
-- Dual-Branch 1280D — 98.87% ± 0.31%
+---
 
-Mỗi fold chọn ngưỡng trên chín fold còn lại. Kết quả là trung bình ± độ lệch chuẩn của mười fold.  Kết quả 10-fold của StyleID dùng số chạy lại vì bài báo không công bố chỉ số này.
+## Table 3. Ablation Study on SKSF-A
 
-## Bảng 3. Truy vấn danh tính SKSF-A (134 ảnh gallery, 938 truy vấn)
+| Configuration | TPR@1% FPR ↑ | Acc@0.3 ↑ | Acc@0.4 ↑ | Acc@0.5 ↑ | AUROC ↑ | Rank-1 ↑ | Rank-5 ↑ | MRR ↑ |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| ID + Style, no ortho. | 77.83% | <u>93.92%</u> | <u>93.39%</u> | <u>86.25%</u> | 0.987676 | 75.59% | 93.39% | 0.8347 |
+| Disentangle ID512 | 78.25% | 90.41% | **96.06%** | **92.11%** | 0.991421 | 76.55% | <u>95.31%</u> | 0.8483 |
+| StyleID (rerun) | <u>86.89%</u> | 86.73% | 73.51% | 60.61% | <u>0.993052</u> | <u>78.04%</u> | 93.82% | <u>0.8542</u> |
+| **Dual-Branch (Ours)** | **94.24%** | **97.28%** | 91.04% | 75.64% | **0.996774** | **88.17%** | **98.29%** | **0.9266** |
 
-| Methods                    |   Rank-1 ↑ |   Rank-5 ↑ |      MRR ↑ |
-|----------------------------|------------|------------|------------|
-| StyleID                    |    0.7804 |    0.9382 |    0.8542 |
-| ID + Style không trực giao |     0.7559 |     0.9339 |     0.8347 |
-| Disentangle ID512          |     0.7655 |     0.9531 |     0.8483 |
-| Dual-Branch 1280D          | **0.8817** | **0.9829** | **0.9266** |
+*Disentangle ID512, StyleID (rerun), and Dual-Branch (Ours) use the exact same branch checkpoints. The historical `ID + Style, no ortho.` checkpoint uses a different training schedule without checkpoint averaging.*
 
-† Dòng StyleID dùng số chạy lại cho cả Rank-1, Rank-5 và MRR vì bài báo không công bố ba chỉ số này cho giao thức SKSF-A gồm 134 ảnh gallery và 938 truy vấn.
+---
+
+## Table 4. Photographic Face Verification on LFW View 2 (6,000 Pairs, 7,701 Images)
+
+| Method | TPR@1% FPR ↑ | Acc@0.3 ↑ | AUROC ↑ |
+|---|---:|---:|---:|
+| StyleID (rerun) | 94.33% | <u>97.45%</u> | 0.997133 |
+| Dual-Branch (Ours) | <u>98.80%</u> | 96.10% | <u>0.999283</u> |
+| **AdaFace IR101 (WebFace12M)** | **99.83%** | **99.82%** | **0.999294** |
+
+### Internal Standalone Branches (Plotted in Fig. 3) & Archived Exploratory Variant on LFW
+
+| Configuration | TPR@1% FPR ↑ | Acc@0.3 ↑ | AUROC ↑ | 10-Fold Acc ↑ | Status |
+|---|---:|---:|---:|---:|---|
+| ID + Style, no ortho. | 97.33% | 85.88% | 0.998415 | 98.38% ± 0.54% | Plotted in Fig. 3 |
+| Disentangle ID512 | 98.60% | 82.07% | 0.999174 | 98.58% ± 0.34% | Plotted in Fig. 3 |
+| Dual-Branch (Ours, no adapter) | 98.80% | 96.10% | 0.999283 | 98.87% ± 0.38% | **Final Manuscript (Table 4)** |
+| Dual-Branch + Hard-Positive | 98.77% | 97.62% | 0.999262 | 98.87% ± 0.31% | Archived exploratory (excluded from final paper) |

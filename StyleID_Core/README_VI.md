@@ -1,62 +1,71 @@
-# StyleID Core
+# StyleID Core — Hướng dẫn tiếng Việt (Disentangle-StyleID)
 
-Bộ mã gồm huấn luyện, tạo Soup, kiểm chứng cuối cùng và demo web. Checkpoint được tải từ Drive và Hugging Face. Các file huấn luyện chạy bằng Python.
+Thư mục này chứa mã nguồn huấn luyện, tạo Model Soup, notebook kiểm chứng Colab và web demo của công trình **Disentangle-StyleID: Dual-Branch Fusion of StyleID and Identity Features for Cross-Style Face Recognition**. Các script đánh giá 3 baseline bên ngoài (ArcFace, AdaFace, ArtFace-Fusion) và script vẽ Hình 1–5 nằm tại thư mục [`scripts/`](../scripts/).
 
-## Kiểm chứng kết quả cuối cùng
+## Kiểm chứng kết quả cuối cùng trên Colab
 
 Mở [Kiem_Chung_Full_4Models_Colab.ipynb](03_benchmark/colab/Kiem_Chung_Full_4Models_Colab.ipynb) trên Colab, chọn GPU rồi bấm **Run all**.
 
-Notebook tính lại từ ảnh và checkpoint cho bốn cấu hình StyleID, ID + Style không trực giao, Disentangle ID512 và Dual-Branch 1280D. Trên LFW, Dual-Branch 1280D dùng adapter Hard-Positive cho nhánh ID512. Hai nhánh được xử lý lần lượt để hạn chế dùng VRAM.
+Notebook tính lại từ ảnh gốc và checkpoint cho bốn cấu hình chính thức trong bài báo cuối: `StyleID` (chạy lại), `ID + Style không trực giao`, `Disentangle ID512` và `Dual-Branch 1280D` (ghép đều 50/50 cosine của StyleID 768D và Disentangle ID512, **không dùng adapter** trên cả SKSF-A và LFW).
 
-SKSF-A gồm 1.072 ảnh và 1.876 cặp. LFW dùng 7.701 ảnh xuất hiện trong 6.000 cặp View 2, chia 10 fold. Notebook kiểm tra SHA256 của checkpoint và ảnh SKSF-A, kiểm tra archive LFW và dừng khi thiếu ảnh. Drive, Hugging Face và Figshare cần truy cập được.
+> **Chú thích đính chính về Hard-Positive Adapter:** Trong bảng LFW của notebook và chế độ tùy chọn của web demo, biến thể lưu trữ `Dual-Branch + Hard-Positive` (adapter rank-32 trên nhánh ID512 cho riêng LFW: 98.77% TPR@1%, 97.62% Acc@0.3, 0.999262 AUROC) vẫn được giữ lại để đối chiếu lịch sử, nhưng đã được **lược bỏ khỏi bài báo cuối**. Bài báo cuối báo cáo thuần `Dual-Branch` (98.80% TPR@1%, 96.10% Acc@0.3, 0.999283 AUROC trên LFW; 94.24% TPR@1%, 97.28% Acc@0.3, 0.996774 AUROC, 88.17% Rank-1 trên SKSF-A).
 
-Hai bảng xác minh dùng chung các cột TPR@1% FPR, Acc@0.3, Acc@0.4, Acc@0.5 và AUROC. Điểm hiển thị với bốn chữ số thập phân và điểm cao nhất ở mỗi cột được in đậm. Notebook cũng hiển thị kết quả 10-fold của LFW dưới bảng LFW và bảng truy vấn danh tính của SKSF-A.
+SKSF-A gồm 1.072 ảnh (134 danh tính) và 1.876 cặp xác minh (134 ảnh gallery, 938 ảnh truy vấn). LFW View 2 gồm 7.701 ảnh trong 6.000 cặp, chia 10 fold. Notebook kiểm tra SHA-256 của checkpoint, ảnh SKSF-A và archive LFW.
 
-Xem [kết quả benchmark theo mẫu mới](03_benchmark/result_benchmark.md), [kết quả Colab đã lưu](00_docs/KET_QUA_COLAB.md) và [bản Word](00_docs/KET_QUA_KIEM_CHUNG_4_MODELS_COLAB.docx). Notebook tải adapter `.pt` từ Drive ở bước LFW.
+Xem [kết quả benchmark khớp bài báo cuối](03_benchmark/result_benchmark.md), [kết quả Colab lưu trữ](00_docs/KET_QUA_COLAB.md) và [bản Word](00_docs/KET_QUA_KIEM_CHUNG_4_MODELS_COLAB.docx).
 
-## Các file cần dùng
+## Các tệp chính
 
-| File | Công dụng |
+| Tệp | Công dụng |
 |---|---|
-| [01_train/train_no_ortho.py](01_train/train_no_ortho.py) | Train ID512 + style256 với loss trực giao bằng 0 |
-| [01_train/train_a100_50.py](01_train/train_a100_50.py) | Recipe có trực giao, gộp shard [1,2,4,5,6] |
-| [01_train/train_shard_0_den_6.py](01_train/train_shard_0_den_6.py) | Train nối tiếp, mỗi lần chọn một shard từ 0 đến 6 |
-| [02_soup/model_soup_averaging.py](02_soup/model_soup_averaging.py) | Trộn hai cặp checkpoint S6 và A100 trên CPU |
-| [04_demo/server.py](04_demo/server.py) | So sánh StyleID với Dual-Branch, Hard-Positive trên LFW và Disentangle ID512 |
-| [MANIFEST.json](MANIFEST.json) | Danh sách và SHA256 các file phát hành |
+| [01_train/train_no_ortho.py](01_train/train_no_ortho.py) | Huấn luyện ID512 + style256 (mặc định `--ortho-weight 0.0`, tùy chọn `0.1`) |
+| [01_train/train_a100_50.py](01_train/train_a100_50.py) | Recipe có trực giao, gộp shard `[1,2,4,5,6]` trên A100 BF16 |
+| [01_train/train_shard_0_den_6.py](01_train/train_shard_0_den_6.py) | Huấn luyện nối tiếp từng shard từ 0 đến 6 |
+| [02_soup/model_soup_averaging.py](02_soup/model_soup_averaging.py) | Trung bình trọng số S6 và A100 trên CPU (Model Soup 50/50) |
+| [04_demo/server.py](04_demo/server.py) | Web demo so sánh StyleID (Yun et al., ACM TOG 2026) và Dual-Branch trên SKSF-A (Hình 5) và LFW View 2 |
+| [MANIFEST.json](MANIFEST.json) | Danh sách tệp phát hành và mã băm SHA-256 |
 
-## Huấn luyện và tạo Soup
+## Huấn luyện và tạo Model Soup
 
-Chạy từ thư mục `StyleID_Core` với Python 3.10+ và bản PyTorch phù hợp với thiết bị.
+Chạy từ thư mục `StyleID_Core` với Python 3.10+ và PyTorch phù hợp với thiết bị:
 
-```text
-python -m pip install torch numpy transformers==4.52.0 huggingface-hub pillow tqdm scikit-learn
+```bash
+python -m pip install torch numpy transformers==4.52.0 "huggingface-hub>=0.30.0,<1.0" pillow tqdm scikit-learn
 python 01_train/train_no_ortho.py --help
 python 01_train/train_a100_50.py --help
 python 01_train/train_shard_0_den_6.py --help
 python 02_soup/model_soup_averaging.py --help
 ```
 
-Recipe và vị trí checkpoint được ghi trong [hướng dẫn huấn luyện và trọng số](00_docs/TRAIN_VA_TRONG_SO_DRIVE.md). Trainer tuần tự yêu cầu cặp backbone và head của shard trước trong `--work-dir` khi shard lớn hơn 0. Tạo Soup cần hai cặp checkpoint cha S6 và A100.
+Chi tiết recipe và vị trí checkpoint trên Drive được ghi tại [TRAIN_VA_TRONG_SO_DRIVE.md](00_docs/TRAIN_VA_TRONG_SO_DRIVE.md).
 
-## Chạy demo web
+## Chạy web demo
 
-```text
+```bash
 cd StyleID_Core
 python -m pip install -r 04_demo/requirements.txt
 python 04_demo/server.py
 ```
 
-Mở [localhost:8000](http://localhost:8000) và bấm một cặp LFW. Demo hiển thị hai ảnh, nhãn của benchmark, điểm từng nhánh và kết quả của StyleID gốc với Dual-Branch + Hard-Positive tại ngưỡng mặc định 0,30.
+Mở [http://localhost:8000](http://localhost:8000). Web demo hỗ trợ giao diện Sáng/Tối/Hệ thống, mặc định sử dụng cấu hình **Dual-Branch** tại ngưỡng `0.30` và cung cấp sẵn:
 
-| Cặp LFW View 2 | Kịch bản |
+### Cặp mẫu SKSF-A (Xuyên phong cách · Minh họa Hình 5 bài báo)
+
+| Mã cặp | Kịch bản |
 |---|---|
-| `lfw-1342` | Cùng người, một ảnh đeo kính râm |
-| `lfw-0557` | Hai người khác nhau, cặp âm khó |
-| `lfw-0000` | Cặp dương đối chứng |
+| `sksf-0863` | Cùng người · ID 124 (Style 3) · Lỗi StyleID (0.077) → Dual-Branch sửa đúng (0.369) |
+| `sksf-0027` | Cùng người · ID 4 (Style 7) · Lỗi StyleID (0.066) → Dual-Branch sửa đúng (0.330) |
+| `sksf-0806` | Cùng người · ID 116 (Style 2) · Lỗi StyleID (0.263) → Dual-Branch sửa đúng (0.523) |
+| `sksf-1599` | Khác người · ID 95 vs. 127 (Style 4) · Từ chối rõ hơn (0.013 → −0.075) |
 
-Lần đầu mở một cặp mẫu, server tải archive LFW funneled, kiểm tra SHA256 và giữ sáu ảnh mẫu trong `data/lfw-demo/`. Có thể trỏ đến archive đã tải bằng `STYLEID_LFW_ARCHIVE`. [Nguồn ảnh LFW funneled](https://ndownloader.figshare.com/files/5976015)
+### Cặp mẫu LFW View 2 (Ảnh chụp thực tế)
 
-Model được nạp khi bắt đầu so sánh. StyleID và CLIP dùng cache Hugging Face. Demo tải hai file Soup từ Drive khi thiếu bản cục bộ. File adapter chỉ được tải khi so sánh một cặp mẫu LFW ở chế độ Hard-Positive. Với ảnh tự tải lên, có thể chọn Dual-Branch hoặc Disentangle ID512. Xem [mẫu cấu hình](04_demo/.env.example) để dùng checkpoint cục bộ hoặc đổi vị trí cache.
+| Mã cặp | Kịch bản |
+|---|---|
+| `lfw-1342` | Cùng người · một ảnh đeo kính râm |
+| `lfw-0557` | Khác người · cặp âm khó |
+| `lfw-0000` | Cùng người · cặp dương đối chứng |
 
-API `POST /api/compare` nhận `preset_id` cho cặp LFW hoặc `img1_base64` và `img2_base64` cho ảnh tải lên. Các chế độ gồm `dual`, `raw` và `dual_hp` cho cặp LFW. Thay đổi ngưỡng dùng lại điểm đã tính.
+Lần đầu bấm cặp mẫu SKSF-A hoặc LFW (nếu chưa có bản cục bộ), server tự tải archive tương ứng, kiểm tra SHA-256 và giữ riêng các ảnh mẫu trong `data/sksf-demo/` và `data/lfw-demo/`. Có thể trỏ đường dẫn cục bộ qua `04_demo/.env` (xem [`.env.example`](04_demo/.env.example)).
+
+API `POST /api/compare` nhận `preset_id` hoặc `img1_base64` + `img2_base64`, hỗ trợ các chế độ `dual` (mặc định), `raw` (`Disentangle ID512`) và tùy chọn lưu trữ `dual_hp` (chỉ áp dụng khi người dùng chủ động bật trên cặp mẫu LFW).
