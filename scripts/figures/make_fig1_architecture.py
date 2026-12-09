@@ -79,7 +79,7 @@ def build_architecture(out_dir: Path, language: str = 'en') -> None:
             'Đặc trưng StyleID\n' + r'$u(x)$ (768D, L2-norm)'
             if vi else 'StyleID Feature\n' + r'$u(x)$ (768D, L2-norm)'
         ),
-        'fusion': 'Kết hợp đều\ntrọng số (λ = 0.5)' if vi else 'Equal-Weight\nFusion (λ = 0.5)',
+        'fusion': 'Kết hợp hai nhánh\n(λ = 0.5)' if vi else 'Dual-Branch\nFusion (λ = 0.5)',
         'fused_feat': (
             'Đặc trưng kết hợp\n' + r'$d_{0.5}(x)$ (1280D)'
             if vi else 'Fused Feature\n' + r'$d_{0.5}(x)$ (1280D)'
